@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --bg: 245 244 251; --card: 255 255 255; --ink: 24 22 45; --mute: 100 96 130; --line: 224 220 240; --accent: 109 40 217; color-scheme: light; }
+.dark { --bg: 11 11 20; --card: 24 23 41; --ink: 242 240 255; --mute: 158 154 188; --line: 52 48 82; --accent: 167 139 250; color-scheme: dark; }
+
+html, body { margin: 0; }
+body { @apply bg-bg font-sans text-ink antialiased; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+
+@layer components {
+  .glass { @apply rounded-3xl border border-line/70 bg-card/70 p-4 shadow-lg shadow-black/5 backdrop-blur-xl; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5 font-bold transition active:scale-[.97] disabled:opacity-40; }
+  .btn-main { @apply btn bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30; }
+  .btn-soft { @apply btn border border-line bg-card/60 text-ink; }
+  .field { @apply w-full rounded-2xl border border-line bg-bg/60 px-4 py-3 text-ink outline-none placeholder:text-mute/70 focus:border-accent; }
+  .chip { @apply min-h-[40px] rounded-full border border-line px-4 text-sm font-semibold transition active:scale-95; }
+  .chip-on { @apply border-transparent bg-violet-600 text-white; }
+  .title { @apply font-display text-lg font-semibold; }
+}
+
+.enter { animation: enter .35s ease both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
