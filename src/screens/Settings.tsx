@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { Download } from 'lucide-react';
 import { useStore } from '../lib/store';
-import { exportFile, setReminder } from '../lib/native';
+import { exportFile, picker, setReminder } from '../lib/native';
 import { checkPin, makePin } from '../lib/pin';
+import { readBackup } from '../lib/backup';
 import { dayKey } from '../lib/date';
 import { Button, Confirm, ErrorText, Header } from '../components/ui';
 import type { Go } from '../nav';
@@ -53,11 +54,31 @@ export default function Settings({ go }: { go: Go }) {
     setBusy(false);
   };
 
+  const restore = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target, file = input.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 5_000_000) throw new Error('too big');
+      const restored = readBackup(await file.text(), data);
+      setReminder(false, data.reminder.time);
+      update(() => restored);
+      toast('Backup restored');
+    } catch { toast('That file is not a valid Lust Control backup.'); }
+    input.value = '';
+  };
+
   return (
     <div className="space-y-4">
       <Header title="Settings" back={() => go('profile')} />
       <section className="glass">
         <Toggle label="Dark theme" on={data.theme === 'dark'} onChange={v => update(() => ({ theme: v ? 'dark' : 'light' }))} />
+        <div className="flex min-h-[52px] items-center gap-3">
+          <span className="flex-1 font-bold">Colour</span>
+          {([['violet', '#7c3aed'], ['ocean', '#2563eb'], ['forest', '#059669'], ['sunset', '#e11d48']] as const).map(([id, colour]) => (
+            <button key={id} aria-label={`${id} colour`} aria-pressed={data.accent === id} onClick={() => update(() => ({ accent: id }))}
+              className={`h-9 w-9 rounded-full border-4 ${data.accent === id ? 'border-ink' : 'border-transparent'}`} style={{ background: colour }} />
+          ))}
+        </div>
         <Toggle label="Vibration feedback" on={data.haptics} onChange={v => update(() => ({ haptics: v }))} />
         <Toggle label="Private mode" hint="Hides journal text until you tap it" on={data.hideText} onChange={v => update(() => ({ hideText: v }))} />
       </section>
@@ -78,6 +99,7 @@ export default function Settings({ go }: { go: Go }) {
         <h2 className="title">Your data</h2>
         <p className="text-xs text-mute">Stored only on this device. Exports are not encrypted, so keep them somewhere private.</p>
         <Button className="btn-soft w-full" disabled={busy} onClick={exportData}><Download size={18} /> {busy ? 'Please wait…' : 'Export my data'}</Button>
+        {!demo && <label className="btn-soft w-full cursor-pointer">Restore from backup<input type="file" accept=".json,application/json" className="sr-only" onClick={() => { picker.open = true; }} onChange={restore} /></label>}
         <Button className="btn-soft w-full" onClick={() => { setDemo(!demo); toast(demo ? 'Back to your own data' : 'Showing demo data'); }}>{demo ? 'Exit demo data' : 'Preview with demo data'}</Button>
         <Confirm label="Delete all my data" className="btn-soft w-full" onConfirm={() => { setReminder(false, data.reminder.time); erase(); toast('All data deleted'); }} />
       </section>

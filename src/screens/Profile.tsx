@@ -9,13 +9,16 @@ export default function Profile({ go }: { go: Go }) {
   const [name, setName] = useState(data.name);
   const [reason, setReason] = useState(data.reason);
   const [goal, setGoal] = useState(String(data.goalDays));
+  const [buddy, setBuddy] = useState(data.buddy);
   const [error, setError] = useState('');
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
     const n = Number(goal);
     if (!Number.isInteger(n) || n < 1 || n > 3650) return setError('Goal must be a whole number from 1 to 3650.');
-    update(() => ({ name: name.trim(), reason: reason.trim(), goalDays: n }));
+    const phone = buddy.phone.replace(/[\s-]/g, '');
+    if (phone && !/^\+?\d{5,15}$/.test(phone)) return setError('Enter a valid phone number for your buddy, or leave it empty.');
+    update(() => ({ buddy: { name: buddy.name.trim(), phone }, name: name.trim(), reason: reason.trim(), goalDays: n }));
     setError(''); toast('Profile saved');
   };
 
@@ -26,6 +29,8 @@ export default function Profile({ go }: { go: Go }) {
         <label className="block text-sm font-bold">Name<input className="field mt-1" maxLength={30} value={name} onChange={e => setName(e.target.value)} /></label>
         <label className="block text-sm font-bold">My reason<textarea className="field mt-1" rows={3} maxLength={300} value={reason} onChange={e => setReason(e.target.value)} /></label>
         <label className="block text-sm font-bold">Streak goal (days)<input className="field mt-1" inputMode="numeric" value={goal} onChange={e => setGoal(e.target.value)} /></label>
+        <label className="block text-sm font-bold">Support buddy's name<input className="field mt-1" maxLength={30} value={buddy.name} onChange={e => setBuddy({ ...buddy, name: e.target.value })} /></label>
+        <label className="block text-sm font-bold">Buddy's phone<input className="field mt-1" type="tel" maxLength={20} value={buddy.phone} onChange={e => setBuddy({ ...buddy, phone: e.target.value })} /></label>
         <ErrorText text={error} />
         <Button type="submit" className="btn-main w-full">Save profile</Button>
       </form>

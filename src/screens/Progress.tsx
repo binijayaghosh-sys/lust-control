@@ -44,6 +44,12 @@ export default function Progress() {
   data.slips.forEach(s => mark(addDays(new Date(s.at), -1), s.streak));
   mark(new Date(), daysBetween(new Date(data.streakStart), new Date()));
 
+  // When do hard moments happen? Based on urges and slips recorded.
+  const moments = [...data.urges, ...data.slips].map(x => new Date(x.at).getHours());
+  const parts = [['Morning', 5, 12], ['Afternoon', 12, 17], ['Evening', 17, 22], ['Night', 22, 29]] as const;
+  const when = parts.map(([label, from, to]) => ({ label, n: moments.filter(h => (h < 5 ? h + 24 : h) >= from && (h < 5 ? h + 24 : h) < to).length }));
+  const peak = Math.max(...when.map(w => w.n));
+
   const best = bestOf(data), urgesBeaten = data.urges.filter(u => u.completed).length;
 
   return (
@@ -67,6 +73,16 @@ export default function Progress() {
         <h2 className="title">Insights</h2>
         {logged.length > 0 && <p>Average urge <b>{average(c => c.urge)}/10</b>, average mood <b>{MOODS[Math.round(+average(c => c.mood)) - 1]}</b>, over {logged.length} check-in{logged.length > 1 ? 's' : ''}.</p>}
         {top.length ? <p>Most common triggers: <b>{top.map(([t, n]) => `${t} (${n})`).join(', ')}</b>. Plan ahead for the first one.</p> : <p className="text-sm text-mute">Tag triggers in check-ins and journal entries to see patterns.</p>}
+      </section>
+      <section className="glass space-y-2">
+        <h2 className="title">Your risky times</h2>
+        {peak ? when.map(w => (
+          <div key={w.label} className="flex items-center gap-2 text-sm">
+            <span className="w-20">{w.label}</span>
+            <span className="h-3 flex-1 overflow-hidden rounded-full bg-line/50"><span className="block h-full rounded-full bg-violet-500" style={{ width: `${(w.n / peak) * 100}%` }} /></span>
+            <b className="w-6 text-right">{w.n}</b>
+          </div>
+        )) : <p className="text-sm text-mute">Use Urge Control when you need it, and your patterns will appear here.</p>}
       </section>
       <section className="glass">
         <h2 className="title mb-2">Streak calendar</h2>

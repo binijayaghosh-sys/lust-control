@@ -4,7 +4,8 @@
 
 ## Features
 Streak dashboard, urge control (breathing, grounding, distractions), daily check-in, habits with calendar,
-searchable trigger journal, daily challenges, progress charts and milestones, a simulated offline coach
+searchable trigger journal, daily challenges, 30-day plan, lessons, focus timer, calm sounds, XP and badges,
+breathing patterns, support buddy, colour themes, backup restore, progress charts, risky times and milestones, a simulated offline coach
 (no AI or API), PIN lock, private mode, daily reminder, data export and deletion, and recovery mode.
 
 ## Run on a computer

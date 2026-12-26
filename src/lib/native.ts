@@ -4,6 +4,9 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
+/** Set while the system file picker is open, so the PIN lock does not close the screen underneath it. */
+export const picker = { open: false };
+
 export const isNative = Capacitor.isNativePlatform();
 
 export function buzz(enabled: boolean) {

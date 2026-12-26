@@ -1,8 +1,9 @@
-import { Bot, Check, ChevronRight, ClipboardCheck, Flame, LifeBuoy, ListChecks, Target, Trophy } from 'lucide-react';
+import { Bot, BookMarked, CalendarCheck, Check, ChevronRight, Headphones, Medal, Timer, ClipboardCheck, Flame, LifeBuoy, ListChecks, Target, Trophy } from 'lucide-react';
 import { bestOf, streakOf, useStore } from '../lib/store';
 import { dayKey } from '../lib/date';
 import { MILESTONES } from '../lib/content';
 import { Button, Ring } from '../components/ui';
+import { score } from '../lib/game';
 import type { Go } from '../nav';
 
 export default function Home({ go }: { go: Go }) {
@@ -20,6 +21,14 @@ export default function Home({ go }: { go: Go }) {
   const links = [
     { to: 'checkin' as const, label: 'Check-in', icon: ClipboardCheck }, { to: 'habits' as const, label: 'Habits', icon: ListChecks },
     { to: 'challenges' as const, label: 'Challenges', icon: Target }, { to: 'coach' as const, label: 'Coach', icon: Bot },
+  ];
+  const level = score(data);
+  const explore = [
+    { to: 'program' as const, label: '30-day plan', hint: `${data.programDays.length}/30 steps`, icon: CalendarCheck },
+    { to: 'rewards' as const, label: 'Rewards', hint: `Level ${level.level} · ${level.xp} XP`, icon: Medal },
+    { to: 'focus' as const, label: 'Focus timer', hint: data.focusRun ? 'Running' : 'Stay on task', icon: Timer },
+    { to: 'sounds' as const, label: 'Calm sounds', hint: 'Works offline', icon: Headphones },
+    { to: 'learn' as const, label: 'Library', hint: 'Short lessons', icon: BookMarked },
   ];
   return (
     <div className="space-y-4">
@@ -52,6 +61,14 @@ export default function Home({ go }: { go: Go }) {
         {links.map(l => (
           <button key={l.to} onClick={() => go(l.to)} className="glass flex flex-col items-center gap-2 !px-1 text-xs font-semibold active:scale-95">
             <l.icon className="text-accent" />{l.label}
+          </button>
+        ))}
+      </div>
+      <h2 className="title">Explore</h2>
+      <div className="grid grid-cols-2 gap-2">
+        {explore.map(x => (
+          <button key={x.to} onClick={() => go(x.to)} className="glass text-left active:scale-95">
+            <x.icon className="mb-2 text-accent" /><span className="block font-bold">{x.label}</span><span className="text-xs text-mute">{x.hint}</span>
           </button>
         ))}
       </div>

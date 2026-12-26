@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BarChart3, BookOpen, Home as HomeIcon, LifeBuoy, User } from 'lucide-react';
 import { App as NativeApp } from '@capacitor/app';
 import { useStore } from './lib/store';
-import { buzz, isNative } from './lib/native';
+import { buzz, isNative, picker } from './lib/native';
 import type { Screen } from './nav';
 import Home from './screens/Home';
 import Urge from './screens/Urge';
@@ -17,8 +17,13 @@ import Profile from './screens/Profile';
 import Settings from './screens/Settings';
 import Onboarding from './screens/Onboarding';
 import Lock from './screens/Lock';
+import Program from './screens/Program';
+import Learn from './screens/Learn';
+import Focus from './screens/Focus';
+import Sounds from './screens/Sounds';
+import Rewards from './screens/Rewards';
 
-const screens = { home: Home, urge: Urge, journal: Journal, progress: Progress, profile: Profile, checkin: CheckIn, habits: Habits, challenges: Challenges, coach: Coach, recovery: Recovery, settings: Settings };
+const screens = { home: Home, urge: Urge, journal: Journal, progress: Progress, profile: Profile, checkin: CheckIn, habits: Habits, challenges: Challenges, coach: Coach, recovery: Recovery, settings: Settings, program: Program, learn: Learn, focus: Focus, sounds: Sounds, rewards: Rewards };
 const tabs = [['home', 'Home', HomeIcon], ['urge', 'Urge Control', LifeBuoy], ['journal', 'Journal', BookOpen], ['progress', 'Progress', BarChart3], ['profile', 'Profile', User]] as const;
 
 export default function App() {
@@ -34,12 +39,13 @@ export default function App() {
 
   useEffect(() => { const t = setTimeout(() => setSplash(false), 1300); return () => clearTimeout(t); }, []);
   useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  useEffect(() => { if (!data.onboarded) setScreen('home'); }, [data.onboarded]);
 
   useEffect(() => {
     // Lock when the app goes to the background, and refresh the date when it returns.
     const onChange = () => {
-      if (document.hidden && hasPin.current) setLocked(true);
-      else setDay(new Date().toDateString());
+      if (document.hidden) { if (hasPin.current && !picker.open) setLocked(true); }
+      else { picker.open = false; setDay(new Date().toDateString()); }
     };
     document.addEventListener('visibilitychange', onChange);
     const back = isNative ? NativeApp.addListener('backButton', () => {

@@ -11,6 +11,7 @@ export const fresh = (): Data => ({
   onboarded: false, name: '', reason: '', goalDays: 30, theme: 'dark',
   streakStart: new Date().toISOString(), bestStreak: 0,
   checkIns: [], habits: [], journal: [], slips: [], urges: [], challenges: {}, chat: [],
+  accent: 'violet', lessons: [], programDays: [], focus: [], focusRun: null, buddy: { name: '', phone: '' },
   pin: null, hideText: false, haptics: true, reminder: { on: false, time: '21:00' },
 });
 
@@ -57,8 +58,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', data.theme === 'dark');
+    document.documentElement.dataset.accent = data.accent;
     if (isNative) SystemBars.setStyle({ style: data.theme === 'dark' ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
-  }, [data.theme]);
+  }, [data.theme, data.accent]);
 
   useEffect(() => {
     if (!message) return;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store';
+import { readBackup } from '../lib/backup';
 import { Button, ErrorText } from '../components/ui';
 
 const slides = [
@@ -9,11 +10,19 @@ const slides = [
 ];
 
 export default function Onboarding() {
-  const { update } = useStore();
+  const { data, update } = useStore();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
+
+  const restore = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try { const restored = readBackup(await file.text(), data); update(() => restored); }
+    catch { setError('That file is not a valid Lust Control backup.'); }
+    e.target.value = '';
+  };
 
   const finish = () => {
     if (reason.trim().length < 3) return setError('Write a few words about why this matters to you.');
@@ -35,6 +44,7 @@ export default function Onboarding() {
         </>
       )}
       <Button className="btn-main w-full" onClick={() => step < 3 ? setStep(step + 1) : finish()}>{step < 3 ? 'Continue' : 'Start'}</Button>
+      {step === 0 && <><label className="btn-soft w-full cursor-pointer">Restore from backup<input type="file" accept=".json,application/json" className="sr-only" onChange={restore} /></label><ErrorText text={error} /></>}
       {step > 0 && <Button className="btn-soft w-full" onClick={() => setStep(step - 1)}>Back</Button>}
     </div>
   );

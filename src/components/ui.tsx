@@ -27,7 +27,7 @@ export function Ring({ value, size = 210, children }: { value: number; size?: nu
   return (
     <div className="relative mx-auto" style={{ width: size, height: size }}>
       <svg viewBox="0 0 200 200" className="-rotate-90" aria-hidden>
-        <defs><linearGradient id="ring"><stop stopColor="#7c3aed" /><stop offset="1" stopColor="#e879f9" /></linearGradient></defs>
+        <defs><linearGradient id="ring"><stop style={{ stopColor: 'rgb(var(--a6))' }} /><stop offset="1" style={{ stopColor: 'rgb(var(--b5))' }} /></linearGradient></defs>
         <circle cx="100" cy="100" r={r} fill="none" strokeWidth="14" className="stroke-line/60" />
         <circle cx="100" cy="100" r={r} fill="none" strokeWidth="14" stroke="url(#ring)" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - shown)} opacity={shown ? 1 : 0} style={{ transition: 'stroke-dashoffset 1s ease' }} />

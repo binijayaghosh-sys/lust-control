@@ -5,7 +5,15 @@ export interface Entry { id: string; at: string; title: string; body: string; tr
 export interface Slip { id: string; at: string; triggers: string[]; note: string; plan: string; streak: number }
 export interface Urge { at: string; completed: boolean }
 export interface Message { from: 'you' | 'coach'; text: string; at: string }
+export type Accent = 'violet' | 'ocean' | 'forest' | 'sunset';
+export interface Focus { at: string; minutes: number }
 export interface Data {
+  accent: Accent;
+  lessons: string[];
+  programDays: string[];
+  focus: Focus[];
+  focusRun: { end: number; minutes: number } | null;
+  buddy: { name: string; phone: string };
   onboarded: boolean;
   name: string;
   reason: string;
